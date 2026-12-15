@@ -4,10 +4,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 한 사용자에게 생성된 팀 추천 결과 묶음을 저장하는 도메인 클래스.
- * recommendation 테이블과 대응한다.
- */
+
+//한 사용자에게 생성된 팀 추천 결과 묶음을 저장하는 도메인 클래스.(recommendation 테이블)
 public class Recommendation {
     private int recommendationId;
     private LocalDateTime createdAt;

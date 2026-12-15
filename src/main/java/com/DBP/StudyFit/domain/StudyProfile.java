@@ -2,15 +2,11 @@ package com.DBP.StudyFit.domain;
 
 import java.util.Date;
 
-/**
- * 회원의 학습 성향 설문 결과 (study_profile 테이블)
- * User : StudyProfile = 1 : 0..1  (userId가 PK이자 FK)
- *
- * 유형 계산에 쓰이는 항목: studyTime, planningStyle, studyMethod
- * 나머지(activityMode, studyIntensity, communicationStyle)는 매칭 등에 활용
- */
+// 회원의 학습 성향 설문 결과 (study_profile 테이블)
 public class StudyProfile {
     // 설문 항목은 DB에서 CHAR(1) → 한 글자 코드로 저장
+    // 유형 계산에 쓰이는 항목: studyTime, planningStyle, studyMethod
+    // 나머지(activityMode, studyIntensity, communicationStyle)는 매칭 등에 활용
     private int userId;                  // DB 컬럼: member_id
     private String studyTime;            // 학습 시간대  M(아침) / N(밤)
     private String activityMode;         // 대면 여부   O(대면) / X(비대면)

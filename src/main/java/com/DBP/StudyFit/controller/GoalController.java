@@ -30,7 +30,6 @@ import com.DBP.StudyFit.manager.TeamManager;
 @RequestMapping("/goal")
 public class GoalController {
 
-    /** 로그인 처리(UC-A-03)가 세션에 User 를 저장하는 키 */
     private static final String SESSION_USER = "loginUser";
     private static final String LOGIN_REDIRECT = "redirect:/user/login";
 
@@ -44,7 +43,7 @@ public class GoalController {
         this.goalManager = goalManager;
     }
 
-    // ---------------------------------------------------------------- 목록 조회
+    // 목록 조회
 
     @GetMapping("/list")
     public String list(@RequestParam Integer teamId,
@@ -62,7 +61,7 @@ public class GoalController {
         return "goal/goalList";
     }
 
-    // ---------------------------------------------------------------- 목표 생성
+    // 목표 생성
 
     @PostMapping("/create")
     public String create(@RequestParam Integer teamId,
@@ -109,7 +108,7 @@ public class GoalController {
         return "redirect:/goal/list";
     }
 
-    // ---------------------------------------------------------------- 달성 여부 변경
+    // 달성 여부 변경
 
     @PostMapping("/achievement")
     public String updateAchievement(@RequestParam Integer goalId,
@@ -143,7 +142,7 @@ public class GoalController {
         return "redirect:/goal/list";
     }
 
-    // ---------------------------------------------------------------- 내부
+    // 내부
 
     /** 목록 화면에 필요한 모델 값 (list 와 입력/저장 오류 재표시가 함께 사용). */
     private void fillListModel(Model model, Integer teamId, GoalScope scope, Integer userId) {
@@ -153,7 +152,7 @@ public class GoalController {
         model.addAttribute("canCreate", goalManager.canCreateGoal(teamId, scope, userId));
     }
 
-    // ---------------------------------------------------------------- 예외 처리
+    // 예외 처리
 
     @ExceptionHandler({NotTeamMemberException.class, SecurityException.class})
     @ResponseStatus(HttpStatus.FORBIDDEN)
@@ -163,7 +162,7 @@ public class GoalController {
         return "error/message";
     }
 
-    /** 존재하지 않는 목표 */
+    //존재하지 않는 목표
     @ExceptionHandler(IllegalArgumentException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public String handleNotFound(IllegalArgumentException e, Model model) {
@@ -172,7 +171,7 @@ public class GoalController {
         return "error/message";
     }
 
-    /** 조회·달성 변경 중 DB 오류 (생성 저장 오류는 create() 안에서 처리). SQL 상세는 노출하지 않는다. */
+    // 조회·달성 변경 중 DB 오류 (생성 저장 오류는 create() 안에서 처리). SQL 상세는 노출하지 않는다.
     @ExceptionHandler(IllegalStateException.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public String handleDbFailure(IllegalStateException e, Model model) {

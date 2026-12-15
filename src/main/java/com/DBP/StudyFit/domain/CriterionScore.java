@@ -2,10 +2,7 @@ package com.DBP.StudyFit.domain;
 
 import java.math.BigDecimal;
 
-/**
- * 매칭 결과의 항목별 점수를 저장하는 도메인 클래스.
- * criterion_score 테이블과 대응한다.
- */
+// 매칭 결과의 항목별 점수를 저장하는 도메인 클래스(criterion_score )
 public class CriterionScore {
     private String criterionCode;
     private int recommendationId;

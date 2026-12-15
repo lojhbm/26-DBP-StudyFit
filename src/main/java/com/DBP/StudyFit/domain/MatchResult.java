@@ -4,10 +4,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 한 추천 결과에 포함된 팀별 매칭 결과를 저장하는 도메인 클래스.
- * match_result 테이블과 대응한다.
- */
+// 한 추천 결과에 포함된 팀별 매칭 결과를 저장하는 도메인 클래스(match_result)
 public class MatchResult {
     private int recommendationId;
     private int teamId;

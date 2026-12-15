@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-// 팀 일정 DAO (MyBatis) - SQL은 resources/mapper/ScheduleMapper.xml
+// 팀 일정 DAO (MyBatis). SQL은 resources/mapper/ScheduleMapper.xml
 @Mapper
 public interface TeamScheduleDAO {
 
