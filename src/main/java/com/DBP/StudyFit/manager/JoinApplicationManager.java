@@ -62,7 +62,7 @@ public class JoinApplicationManager {
     public void approveApplication(int teamId, int applicationId, int userId)
             throws NotTeamLeaderException {
 
-        // 팀장인 지 확인도 함
+        // 팀장인 지 확인
         JoinApplication application = getApplicationDetail(teamId, applicationId, userId);
         if (application.getStatus() != JoinApplicationStatus.PENDING)
             throw new IllegalStateException("이미 처리된 신청입니다.");
@@ -82,13 +82,13 @@ public class JoinApplicationManager {
                     throw new IllegalStateException("이미 처리된 신청입니다.");
 
                 teamMemberDAO.insertMember(conn, teamId, application.getUserId());
-                conn.commit();   // 둘 다 성공 → 반영
+                conn.commit();
 
             } catch (IllegalStateException e) {
                 conn.rollback();
-                throw e;         // 컨트롤러가 받아서 메시지 표시
+                throw e;
             } catch (SQLException e) {
-                conn.rollback(); // DB 오류 → 둘 다 취소
+                conn.rollback();
                 throw new RuntimeException("승인 처리 실패", e);
             }
         } catch (SQLException e) {
@@ -109,14 +109,14 @@ public class JoinApplicationManager {
 
     //팀 가입 거절
     public void rejectApplication(int teamId, int applicationId, int userId) {
-        // 신청 존재·팀·팀장 확인
+
         JoinApplication application = getApplicationDetail(teamId, applicationId, userId);
         if (application.getStatus() != JoinApplicationStatus.PENDING)
             throw new IllegalStateException("이미 처리된 신청입니다.");
 
         int updated = joinApplicationDAO.updateStatus(applicationId,
                 JoinApplicationStatus.REJECTED.getCode());
-        if (updated == 0)   // 그 사이 다른 요청이 먼저 처리한 경우
+        if (updated == 0)
             throw new IllegalStateException("이미 처리된 신청입니다.");
     }
 
@@ -142,10 +142,10 @@ public class JoinApplicationManager {
         }
     }
 
-    // 내 가입 신청 결과 조회 (신청자)
+    // 내 가입 신청 결과 조회
     public List<ApplicationDetailDTO> getSentApplications(int userId) {
         List<ApplicationDetailDTO> list = joinApplicationDAO.findMyApplicationsWithTeam(userId);
-        if (list == null)   // DAO는 DB 오류 시 null을 반환
+        if (list == null)
             throw new IllegalStateException("가입 신청 내역 조회 중 오류가 발생했습니다.");
         return list;
     }

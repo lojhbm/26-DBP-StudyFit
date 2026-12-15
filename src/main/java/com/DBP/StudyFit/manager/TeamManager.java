@@ -28,11 +28,7 @@ public class TeamManager {
     }
 
     public int createTeam(Team team, int userId) throws SQLException {
-        /* 한 트랜잭션으로
-         *  1) team INSERT
-         *  2) 생성자를 team_member에 LEADER로 INSERT
-         * 하나라도 실패하면(SQLException, RuntimeException 모두) 둘 다 rollback 한다.
-         */
+
         if (team == null) {
             throw new IllegalArgumentException("팀 정보가 없습니다.");
         }
@@ -51,7 +47,7 @@ public class TeamManager {
 
                 return teamId;
             } catch (SQLException | RuntimeException e) {
-                conn.rollback(); // 실패 → 팀도 팀장 등록도 취소
+                conn.rollback();
                 throw e;
             }
         }
@@ -128,7 +124,6 @@ public class TeamManager {
     }
 
     // 팀 목록·검색
-    // 매개변수는 검색 조건
     public List<Team> searchTeams(String keyword, StudyCategory category, RegionCode region,
                                   boolean recruitingOnly) {
         try (Connection conn = new JDBCUtil().getConnection()) {
@@ -138,7 +133,7 @@ public class TeamManager {
         }
     }
 
-    // 목록 화면용: teamId → 현재 팀원 수 구하기
+    // 목록 화면용
     public Map<Integer, Integer> countMembers(List<Team> teams) {
         Map<Integer, Integer> counts = new LinkedHashMap<>();
         try (Connection conn = new JDBCUtil().getConnection()) {
