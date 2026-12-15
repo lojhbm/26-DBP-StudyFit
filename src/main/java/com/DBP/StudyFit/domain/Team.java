@@ -23,8 +23,6 @@ public class Team {
     }
 
     // 전체 필드를 받는 생성자
-
-
     public Team(int teamId, String title, RegionCode regionCode, StudyCategory studyCategory,
                 int recruitCount, DayOfWeek studyDay, LocalTime preferredStartTime, LocalTime preferredEndTime,
                 LocalDateTime createdAt, String description, Double temperature) {

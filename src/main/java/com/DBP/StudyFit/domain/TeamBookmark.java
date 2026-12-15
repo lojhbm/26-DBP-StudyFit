@@ -3,17 +3,12 @@ package com.DBP.StudyFit.domain;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-/**
- * 찜(북마크) 도메인. team_bookmark 테이블의 한 행을 나타낸다.
- * PK는 (team_id, member_id) 복합키이다.
- */
+
 public class TeamBookmark {
-    // ===== 컬럼 =====
     private int teamId;               // team_id (PK, FK -> team)
     private int memberId;             // member_id (PK, FK -> member)
     private LocalDateTime createdAt;  // created_at
 
-    // ===== JOIN 결과로 채워지는 연관 객체 =====
     private Team team;                // 찜 목록 화면에 보여줄 팀 정보
 
     public TeamBookmark() {
