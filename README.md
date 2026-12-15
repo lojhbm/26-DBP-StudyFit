@@ -244,14 +244,78 @@ Eclipse에서는 `StudyFitApplication` 실행 구성의 Environment 탭에 두 �
 
 ---
 
-## 업무 분담
+## 팀원 및 담당 역할
 
-| 파트 | 담당 | 구현                   |
-| --- | --- |----------------------|
-| A · 회원/프로필 | 박서아 | 회원·설문 기능             |
-| B · 팀 관리 | 문수연 | 팀 생성·가입 처리           | 
-| C · 추천/매칭 | 김보영 | 추천·후보 적합도            |
-| D · 일정/활동 | 임가영 | 가능 시간·일정·목표·출석 <br> 프론트엔드·백엔드 연동 |
+<div align="center">
+<table>
+  <tr>
+    <td align="center" width="200">
+      <a href="https://github.com/ylly5">
+        <img src="https://github.com/seoapark1600.png" width="120" alt="박서아 프로필"/>
+        <br/>
+        <b>박서아</b>
+      </a>
+      <br/>
+      <sub>@seoapark1600</sub>
+    </td>
+    <td align="center" width="200">
+      <a href="https://github.com/SooyeonMoon">
+        <img src="https://github.com/SooyeonMoon.png" width="120" alt="문수연 프로필"/>
+        <br/>
+        <b>문수연</b>
+      </a>
+      <br/>
+      <sub>@SooyeonMoon</sub>
+    </td>
+    <td align="center" width="200">
+      <a href="https://github.com/Eda3399">
+        <img src="https://github.com/Eda3399.png" width="120" alt="김보영 프로필"/>
+        <br/>
+        <b>김보영</b>
+      </a>
+      <br/>
+      <sub>@Eda3399</sub>
+    </td>
+    <td align="center" width="200">
+      <a href="https://github.com/lojhbm">
+        <img src="https://github.com/lojhbm.png" width="120" alt="임가영 프로필"/>
+        <br/>
+        <b>임가영</b>
+      </a>
+      <br/>
+      <sub>@lojhbm</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="200">
+       A · 회원/프로필
+    </td>
+    <td align="center" width="200">
+      B · 팀 관리
+    </td>
+    <td align="center" width="200">
+      C · 추천/매칭
+    </td>
+    <td align="center" width="200">
+      D · 일정/활동
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="200">
+      회원·설문 기능    
+    </td>
+    <td align="center" width="200">
+       팀 생성·가입 처리     
+    </td>
+    <td align="center" width="200">
+      추천·후보 적합도    
+    </td>
+    <td align="center" width="200">
+      가능 시간·일정·목표·출석 <br> 프론트엔드·백엔드 연동   
+    </td>
+  </tr>
+</table>
+</div>
 
 ---
 
