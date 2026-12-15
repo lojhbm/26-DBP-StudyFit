@@ -13,15 +13,6 @@ import com.DBP.StudyFit.manager.UserManager;
 
 import jakarta.servlet.http.HttpSession;
 
-/**
- * 마이페이지 조회
- *
- *  GET /mypage   회원 정보 + 설문 결과(Study Type) → user/mypage.jsp
- *
- * 화면에 넘기는 값: "user"(User, 비밀번호 제외), "studyProfile"(StudyProfile, 설문 전이면 null),
- *                  "studyType"(StudyType, 설문 전이면 null)
- * 수정·비밀번호 변경·탈퇴는 UserController가 처리하고 다시 /mypage로 돌아온다.
- */
 @Controller
 public class MyPageController {
 

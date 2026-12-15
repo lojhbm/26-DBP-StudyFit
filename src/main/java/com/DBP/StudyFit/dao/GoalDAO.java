@@ -13,31 +13,12 @@ import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 팀·개인 목표 DAO (Oracle, JDBCUtil 방식) - FR-D-04.
- *
- * 전제: activity_goal(goal_id, goal_scope, title, description, due_date, achieved_flag,
- *                     team_id, owner_member_id), seq_activity_goal 시퀀스 (resources/sql/goal.sql 참고)
- * goal_scope 는 'T'(TEAM) / 'P'(PERSONAL), achieved_flag 는 'Y'(달성) / 'N'(진행 중).
- * owner_member_id 는 PERSONAL 목표의 소유자 회원 ID 이고 TEAM 목표는 NULL 이다.
- *
- * DB 오류는 "결과 없음"으로 숨기지 않고 IllegalStateException 으로 알린다.
- * (쓰기 작업은 rollback 후 던진다.) 조회 결과가 없으면 빈 리스트 / null 이다.
- * JDBCUtil 은 메서드마다 새로 만든다 (싱글톤 DAO 의 필드에 두지 않는다).
- * 실제 Oracle 환경에서는 실행하지 않았으므로 적용 전 SQL 검증이 필요하다.
- */
 @Repository
 public class GoalDAO {
 
     private static final String SELECT_COLUMNS =
             "goal_id, goal_scope, title, description, due_date, achieved_flag, team_id, owner_member_id";
 
-    /**
-     * 팀의 목표를 마감일 순으로 조회한다. 없으면 빈 리스트.
-     * TEAM 은 팀 전체 목표, PERSONAL 은 memberId 가 소유한 개인 목표만 조회한다.
-     *
-     * @param memberId PERSONAL 일 때 필수(로그인 사용자), TEAM 일 때는 사용하지 않는다.
-     */
     public List<Goal> findByScope(Integer teamId, GoalScope scope, Integer memberId) {
         if (scope == GoalScope.PERSONAL && memberId == null) {
             throw new IllegalArgumentException("개인 목표 조회에는 회원 ID가 필요합니다.");
@@ -75,7 +56,7 @@ public class GoalDAO {
         }
     }
 
-    /** 목표 한 건을 조회한다. 없으면 null. (달성 변경 전에 teamId, scope, 소유자를 확보할 때 사용) */
+    // 목표 한 건을 조회한다. 없으면 null.
     public Goal findById(Integer goalId) {
         JDBCUtil jdbcUtil = new JDBCUtil();
         String query = "SELECT " + SELECT_COLUMNS + " FROM activity_goal WHERE goal_id = ?";
@@ -94,13 +75,6 @@ public class GoalDAO {
         }
     }
 
-    /**
-     * 활동 지표(목표 달성률) 계산에 쓸 목표를 조회한다. 없으면 빈 리스트. (FR-D-06)
-     * 대상은 "그 팀의 팀 목표 전체 + memberId 가 소유한 개인 목표"이다. 다른 팀원의 개인 목표는 포함하지 않는다.
-     *
-     * @throws IllegalArgumentException memberId 가 null 인 경우
-     * @throws IllegalStateException    DB 오류
-     */
     public List<Goal> findForActivityMetrics(Integer teamId, Integer memberId) {
         if (memberId == null) {
             throw new IllegalArgumentException("활동 지표 조회에는 회원 ID가 필요합니다.");
@@ -130,14 +104,6 @@ public class GoalDAO {
         }
     }
 
-    /**
-     * 회원의 전체 활동 지표(목표 달성률) 계산에 쓸 목표를 조회한다. 없으면 빈 리스트. (FR-D-07 후보자 통산 지표용)
-     * 대상은 "회원이 속한 모든 팀의 팀 목표 + memberId 가 소유한 개인 목표"이다.
-     * 다른 팀원의 개인 목표는 포함하지 않는다.
-     *
-     * @throws IllegalArgumentException memberId 가 null 인 경우
-     * @throws IllegalStateException    DB 오류
-     */
     public List<Goal> findForActivityMetricsByUser(Integer memberId) {
         if (memberId == null) {
             throw new IllegalArgumentException("활동 지표 조회에는 회원 ID가 필요합니다.");
@@ -168,11 +134,6 @@ public class GoalDAO {
         }
     }
 
-    /**
-     * 목표를 저장한다. 시퀀스로 새 goalId 를 받아 INSERT 후 commit 하고,
-     * goal 에 goalId 를 채워서 반환한다. 새 목표는 항상 진행 중('N')으로 저장된다.
-     * 실패하면 rollback 후 IllegalStateException.
-     */
     public Integer insert(Goal goal) {
         JDBCUtil jdbcUtil = new JDBCUtil();
 
@@ -221,10 +182,7 @@ public class GoalDAO {
         }
     }
 
-    /**
-     * 목표의 달성 여부를 변경한다.
-     * 변경되면 true, 해당 목표가 없으면 false. DB 오류는 rollback 후 IllegalStateException.
-     */
+    //목표의 달성 여부를 변경한다.
     public boolean updateAchievement(Integer goalId, boolean achieved) {
         JDBCUtil jdbcUtil = new JDBCUtil();
         String update = "UPDATE activity_goal SET achieved_flag = ? WHERE goal_id = ?";

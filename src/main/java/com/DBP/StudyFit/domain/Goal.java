@@ -2,14 +2,6 @@ package com.DBP.StudyFit.domain;
 
 import java.time.LocalDate;
 
-/**
- * 팀·개인 목표 (FR-D-04).
- * 도메인 클래스 설계: Goal (goalId, team, owner, createdBy, title, scope, dueDate, status, complete())
- * 설계에 description(설명)을 추가했다.
- *
- * - TEAM 목표는 owner 가 없다(null). PERSONAL 목표의 owner 는 목표를 만든 로그인 팀원이다.
- * - 상태는 IN_PROGRESS(진행 중) / COMPLETED(달성). 새 목표는 진행 중으로 시작한다.
- */
 public class Goal {
 
     private Integer goalId;
@@ -36,17 +28,17 @@ public class Goal {
         this.dueDate = dueDate;
     }
 
-    /** 달성 처리 (진행 중 → 달성) */
+    // 달성 처리 (진행 중 → 달성)
     public void complete() {
         this.status = GoalStatus.COMPLETED;
     }
 
-    /** 달성 취소 (달성 → 진행 중) */
+    //달성 취소 (달성 → 진행 중)
     public void reopen() {
         this.status = GoalStatus.IN_PROGRESS;
     }
 
-    /** 달성 여부 변경 (POST /goal/achievement 의 achieved 값) */
+    // 달성 여부 변경
     public void changeAchievement(boolean achieved) {
         if (achieved) {
             complete();

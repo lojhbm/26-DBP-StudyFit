@@ -11,23 +11,9 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 활동 가능 시간 DAO (Oracle, JDBCUtil 방식).
- *
- * 전제: availability(availability_id, team_member_id, day_of_week, start_minute, end_minute),
- * seq_availability 시퀀스, team_member(team_member_id, team_id, member_id, ...)가 존재해야 한다.
- * day_of_week 는 DayOfWeek.getValue() (1=월 ... 7=일), start_minute/end_minute 은
- * 0시부터의 경과 분(예: 18:30 → 1110)으로 저장한다.
- *
- * 팀 구성원(team_member)은 (team_id, member_id)로 찾는다.
- * JDBCUtil 은 메서드마다 새로 만든다 (싱글톤 DAO 의 필드에 두지 않는다).
- */
 @Repository
 public class AvailabilityDAO {
-    /**
-     * 해당 팀에서 해당 회원이 등록한 활동 가능 시간을 조회한다. 정렬은 하지 않는다.
-     * 등록 내역이 없으면 빈 리스트, DB 오류가 나면 null 을 반환한다.
-     */
+
     public List<Availability> findByTeamAndUser(Integer teamId, Integer userId) {
         JDBCUtil jdbcUtil = new JDBCUtil();
         StringBuffer query = new StringBuffer();
@@ -73,7 +59,7 @@ public class AvailabilityDAO {
 
         try {
             ResultSet rs = jdbcUtil.executeQuery();
-            if (rs == null) {          // JDBCUtil 은 질의 실패 시 null 을 반환한다
+            if (rs == null) {          // JDBCUtil 은 질의 실패 시 null 을 반환
                 return null;
             }
             List<Availability> result = new ArrayList<>();
@@ -95,12 +81,6 @@ public class AvailabilityDAO {
         return null;
     }
 
-    /**
-     * 기존 등록분을 모두 지우고 slots 로 교체한다. 삭제와 삽입은 하나의 트랜잭션이다.
-     * slots 가 비어 있으면 기존 등록분만 삭제된다.
-     * 성공하면 true, 실패하면 rollback 후 false 를 반환한다.
-     * 해당 팀의 구성원이 아니면 team_member_id 가 NULL 이 되어 삽입이 실패하고 rollback 된다.
-     */
     public boolean replaceByTeamAndUser(long teamId, long userId, List<Availability> slots) {
         JDBCUtil jdbcUtil = new JDBCUtil();
 

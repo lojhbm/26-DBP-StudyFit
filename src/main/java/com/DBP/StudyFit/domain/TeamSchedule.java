@@ -59,16 +59,15 @@ public class TeamSchedule {
     }
 
      // 현재 시각 기준으로 상태 갱신
-     // 시작 전: 예정 / 시작~종료 사이: 진행중 / 종료 이후: 종료
     public void refreshStatus(LocalDateTime now) {
         if (startAt == null || endAt == null || now == null) {
             return;
         }
-        if (now.isBefore(startAt)) {
+        if (now.isBefore(startAt)) { // 시작 전: 예정
             this.status = ScheduleStatus.SCHEDULED;
-        } else if (now.isBefore(endAt)) {
+        } else if (now.isBefore(endAt)) { // 종료 이후: 종료
             this.status = ScheduleStatus.IN_PROGRESS;
-        } else {
+        } else { // 시작~종료 사이: 진행중
             this.status = ScheduleStatus.ENDED;
         }
     }

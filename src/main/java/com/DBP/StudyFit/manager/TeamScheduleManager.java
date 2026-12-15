@@ -1,6 +1,5 @@
 package com.DBP.StudyFit.manager;
 
-import com.DBP.StudyFit.JDBCUtil;
 import com.DBP.StudyFit.dao.TeamScheduleDAO;
 import com.DBP.StudyFit.dao.TeamMemberDAO;
 import com.DBP.StudyFit.domain.TeamSchedule;
@@ -10,8 +9,6 @@ import com.DBP.StudyFit.dto.ScheduleDTO;
 import com.DBP.StudyFit.exception.ScheduleChangeNotAllowedException;
 import org.springframework.stereotype.Service;
 
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;

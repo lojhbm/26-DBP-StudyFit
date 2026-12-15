@@ -18,23 +18,10 @@ import com.DBP.StudyFit.exception.NotTeamMemberException;
 import com.DBP.StudyFit.manager.ActivityManager;
 import com.DBP.StudyFit.manager.TeamManager;
 
-/**
- * UC-D-10 개인 활동 점수·지표 조회 (FR-D-06).
- *
- *  GET /activity/score?teamId=   로그인 사용자의 출석률·목표 달성률·활동 점수 (팀원)
- *
- * 처리 순서: 팀원 확인(TeamManager.validateMember) → 지표 계산(ActivityManager).
- * 지표는 항상 세션의 로그인 사용자 본인 것만 계산한다 (다른 회원 ID 를 요청으로 받지 않는다).
- * 계산할 수 없는 지표는 metrics 안에서 null(미집계)이고, 이유는 message 로 안내한다.
- *
- * [Spring 사용 부분] @Controller, @RequestMapping, @GetMapping, @RequestParam,
- *                    @SessionAttribute, @ExceptionHandler (기본 MVC 기능만 사용)
- */
 @Controller
 @RequestMapping("/activity")
 public class ActivityController {
 
-    /** 로그인 처리(UC-A-03)가 세션에 User 를 저장하는 키 */
     private static final String SESSION_USER = "loginUser";
     private static final String LOGIN_REDIRECT = "redirect:/user/login";
 
@@ -47,8 +34,6 @@ public class ActivityController {
         this.teamManager = teamManager;
         this.activityManager = activityManager;
     }
-
-    // ---------------------------------------------------------------- 활동 점수·지표 조회
 
     @GetMapping("/score")
     public String score(@RequestParam Integer teamId,
@@ -72,8 +57,6 @@ public class ActivityController {
         return "activity/score";
     }
 
-    // ---------------------------------------------------------------- 예외 처리
-
     @ExceptionHandler(NotTeamMemberException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public String handleNotTeamMember(NotTeamMemberException e, Model model) {
@@ -82,7 +65,6 @@ public class ActivityController {
         return "error/message";
     }
 
-    /** 조회·계산 중 DB 오류. SQL 상세는 노출하지 않는다. */
     @ExceptionHandler(IllegalStateException.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public String handleDbFailure(IllegalStateException e, Model model) {

@@ -23,17 +23,6 @@ import com.DBP.StudyFit.dto.AvailabilityForm;
 import com.DBP.StudyFit.dto.AvailabilityInput;
 import com.DBP.StudyFit.dto.CommonAvailabilityResult;
 
-/**
- * 활동 가능 시간 조회·저장 (FR-D-01), 팀 공통 가능 시간 계산 (FR-D-02).
- *
- * 입력 오류 키 규칙 (View 가 이 키로 오류를 찾는다):
- *   slots                 : 목록 전체 오류 (개수 초과)
- *   slots[i].dayOfWeek    : i번째 줄 요일 오류
- *   slots[i].startTime    : i번째 줄 시작 시간 오류
- *   slots[i].endTime      : i번째 줄 종료 시간 오류
- *   slots[i].time         : i번째 줄 시간 관계 오류 (시작 >= 종료, 같은 요일 겹침)
- * i 는 제출된 원래 줄 번호(0부터)이며, 빈 줄을 건너뛰어도 바뀌지 않는다.
- */
 @Service
 public class AvailabilityManager {
     static final int MAX_SLOTS = 50;
@@ -52,11 +41,6 @@ public class AvailabilityManager {
         this.teamMemberDAO = teamMemberDAO;
     }
 
-    /**
-     * 기존 등록값을 폼으로 변환한다. 등록 내역이 없으면 slots 가 빈 폼을 돌려준다.
-     *
-     * @throws IllegalStateException DAO 가 DB 오류로 null 을 돌려준 경우
-     */
     public AvailabilityForm getAvailability(Integer teamId, Integer userId) {
         List<Availability> saved = availabilityDAO.findByTeamAndUser(teamId, userId);
         if (saved == null) {
@@ -77,13 +61,6 @@ public class AvailabilityManager {
         return new AvailabilityForm(teamId, slots);
     }
 
-    /**
-     * 입력값을 검증하고, 통과하면 기존 등록분을 새 목록으로 교체한다.
-     * 삭제와 삽입의 트랜잭션(commit/rollback)은 DAO 가 처리한다.
-     *
-     * @return 입력 오류 맵. 비어 있으면 저장 성공. 오류가 있으면 DAO 를 호출하지 않았다.
-     * @throws IllegalStateException DAO 가 저장 실패(false)를 돌려준 경우 (이미 롤백된 상태)
-     */
     public Map<String, String> saveAvailability(Integer teamId, Integer userId, List<AvailabilityInput> inputs) {
         Map<String, String> errors = new LinkedHashMap<>();
         List<Availability> slots = validateAndConvert(inputs, errors);
@@ -97,20 +74,6 @@ public class AvailabilityManager {
         return errors;
     }
 
-    // ---------------------------------------------------------------- 공통 가능 시간 (FR-D-02)
-
-    /**
-     * 팀 전원의 활동 가능 시간의 교집합을 요일별로 계산한다.
-     * 팀원 여부 확인(TeamManager.validateMember)은 호출하는 Controller 에서 한다.
-     *
-     * AVAILABLE      : 전원이 등록했고 교집합이 있다. commonTimeSlots 에 (요일, 시작 순) 교집합.
-     * NO_COMMON_TIME : 전원이 등록했지만 교집합이 없다. 두 목록 모두 빈 목록.
-     * INCOMPLETE     : 가능 시간을 등록하지 않은 팀원이 있다. 공통 시간은 확정하지 않고
-     *                  commonTimeSlots 는 빈 목록, missingMemberIds 에 미등록 팀원.
-     * 맞닿는 구간(9-10, 10-11)은 하나로 합쳐서 돌려준다.
-     *
-     * @throws IllegalStateException DAO 가 DB 오류로 null 을 돌려준 경우
-     */
     public CommonAvailabilityResult calculateCommonAvailability(Integer teamId) {
         List<Long> memberIds = teamMemberDAO.findMemberIdsByTeamId(teamId);
         if (memberIds == null) {
@@ -143,7 +106,7 @@ public class AvailabilityManager {
                             + missing.size() + "명)");
         }
 
-        // 팀원 한 명씩 교집합을 좁혀 간다. 도중에 비면 더 계산할 필요가 없다.
+        // 팀원 한 명씩 교집합을 좁혀 간다. 도중에 비면 더 계산할 필요가 없음
         List<CommonTimeSlot> common = null;
         for (Long memberId : memberIds) {
             List<CommonTimeSlot> mine = mergeAdjacent(slotsByMember.get(memberId));
@@ -161,7 +124,7 @@ public class AvailabilityManager {
                 CommonAvailabilityStatus.AVAILABLE, null);
     }
 
-    /** 두 목록의 모든 구간 쌍에서 교집합을 모아 (요일, 시작 순)으로 정리한다. */
+    // 두 목록의 모든 구간 쌍에서 교집합을 모아 (요일, 시작 순)으로 정리
     private static List<CommonTimeSlot> intersect(List<CommonTimeSlot> a, List<CommonTimeSlot> b) {
         List<CommonTimeSlot> result = new ArrayList<>();
         for (CommonTimeSlot x : a) {
@@ -175,7 +138,7 @@ public class AvailabilityManager {
         return mergeAdjacent(result);
     }
 
-    /** (요일, 시작 순)으로 정렬하고, 같은 요일에서 겹치거나 맞닿은 구간은 하나로 합친다. */
+    // (요일, 시작 순)으로 정렬하고, 같은 요일에서 겹치거나 맞닿은 구간은 하나로 합친다.
     private static List<CommonTimeSlot> mergeAdjacent(List<CommonTimeSlot> slots) {
         List<CommonTimeSlot> sorted = new ArrayList<>(slots);
         sorted.sort(Comparator.comparing(CommonTimeSlot::getDayOfWeek)
@@ -193,9 +156,6 @@ public class AvailabilityManager {
         return merged;
     }
 
-    // ---------------------------------------------------------------- 검증
-
-    /** 줄별 오류는 errors 에 담고, 오류가 없는 줄만 변환해서 (요일, 시작 순) 정렬해 돌려준다. */
     private List<Availability> validateAndConvert(List<AvailabilityInput> inputs, Map<String, String> errors) {
         List<ParsedSlot> parsed = new ArrayList<>();
         int filled = 0;
@@ -243,7 +203,6 @@ public class AvailabilityManager {
                 .thenComparingInt(p -> p.index));
     }
 
-    /** 같은 요일에서 앞 구간과 겹치는 줄에 오류를 붙인다. 맞닿는 구간(9-10, 10-11)은 허용. */
     private void checkOverlap(List<ParsedSlot> sorted, Map<String, String> errors) {
         DayOfWeek currentDay = null;
         LocalTime latestEnd = null;
@@ -289,7 +248,7 @@ public class AvailabilityManager {
         }
     }
 
-    /** 검증을 통과한 한 줄 (원래 줄 번호 포함) */
+    // 검증을 통과한 한 줄 (원래 줄 번호 포함)
     private static final class ParsedSlot {
         final int index;
         final DayOfWeek day;

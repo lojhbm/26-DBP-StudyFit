@@ -26,18 +26,6 @@ import com.DBP.StudyFit.exception.NotTeamMemberException;
 import com.DBP.StudyFit.manager.GoalManager;
 import com.DBP.StudyFit.manager.TeamManager;
 
-/**
- * UC-D-07 팀·개인 목표 조회 / UC-D-08 목표 생성·달성 여부 변경 (FR-D-04).
- *
- *  GET  /goal/list?teamId=&scope=        목표 목록 (scope: TEAM | PERSONAL, 기본 TEAM)
- *  POST /goal/create                     목표 생성 → 성공 시 /goal/list 로 redirect
- *  POST /goal/achievement                달성 여부 변경 → /goal/list 로 redirect
- *
- * 권한 확인 순서: 팀원 여부(TeamManager.validateMember) → 범위별 권한(GoalManager.validate…Permission) → 실행.
- *
- * [Spring 사용 부분] @Controller, @RequestMapping, @GetMapping, @PostMapping, @ModelAttribute,
- *                    @RequestParam, @SessionAttribute, @ExceptionHandler (기본 MVC 기능만 사용)
- */
 @Controller
 @RequestMapping("/goal")
 public class GoalController {

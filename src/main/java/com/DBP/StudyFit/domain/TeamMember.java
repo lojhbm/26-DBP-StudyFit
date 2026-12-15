@@ -4,13 +4,11 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 public class TeamMember {
-    // ===== 컬럼 =====
     private Integer teamId;          // team_id
-    private Integer memberId;           // member_id (DDL상 member_id2, NUMBER(10))
+    private Integer memberId;           // member_id
     private TeamMemberRole role;     // role
     private LocalDateTime joinedAt;  // joined_at
 
-    // ===== JOIN 결과로 채워지는 연관 객체 =====
     private User user;               // 사용자 정보
     private Team team;               // 스터디그룹 정보
 

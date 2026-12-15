@@ -22,19 +22,6 @@ import java.util.Map;
 
 import static com.DBP.StudyFit.controller.UserController.SESSION_USER;
 
-/**
- * 도입 화면 / 홈 화면.
- *
- *  GET /        로그인 전 → 도입 화면(intro), 로그인 후 → 홈 화면(main)
- *  GET /main    홈 화면 (로그인 필요). 오류 화면의 "홈으로" 링크가 가리키는 주소
- *
- * 홈 화면이 쓰는 모델 속성
- *  teams            참여 중인 스터디 목록 ("내가 가입한 팀만"을 끄면 전체 팀 검색 결과)
- *  memberCounts     teamId → 현재 팀원 수
- *  schedules        내가 가입한 모든 팀의 일정 (캘린더)
- *  goals            내가 가입한 모든 팀의 팀 목표 + 내 개인 목표 (체크리스트)
- *  bookmarkedTeams  내가 찜한 팀 (즐겨찾기)
- */
 @Controller
 public class HomeController {
 

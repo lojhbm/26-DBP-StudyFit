@@ -15,17 +15,6 @@ import com.DBP.StudyFit.domain.StudyProfile;
 import com.DBP.StudyFit.domain.User;
 import com.DBP.StudyFit.manager.StudyProfileManager;
 
-/**
- * 학습 성향 설문 / 재검사 요청 처리
- *
- *  GET  /profile/survey          설문 폼          → profile/survey.jsp
- *  POST /profile/survey          첫 설문 저장      → /profile/survey/result 로 redirect
- *  GET  /profile/survey/result   설문 결과 화면    → profile/surveyResult.jsp
- *  GET  /profile/survey/retake   재검사 폼         → profile/survey.jsp (mode=retake)
- *  POST /profile/survey/retake   재검사 저장       → /mypage 로 redirect
- *
- * survey.jsp 하나를 첫 설문과 재검사가 같이 쓰고, "mode" 값으로 구분함.
- */
 @Controller
 @RequestMapping("/profile/survey")
 public class StudyProfileController {

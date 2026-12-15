@@ -17,24 +17,6 @@ import com.DBP.StudyFit.domain.TeamMemberRole;
 import com.DBP.StudyFit.domain.User;
 import org.springframework.stereotype.Repository;
 
-/**
- * Oracle 기준 팀 소속 정보 DAO.
- *
- * 전제: team_member(team_member_id, team_id, member_id, role, joined_at),
- * member(member_id, member_name), team(team_id, title),
- * seq_team_member 시퀀스가 존재해야 한다.
- * team_member에는 (team_id, member_id) UNIQUE 및 부모 테이블 FK가 필요하다.
- * role은 LEADER 또는 MEMBER를 사용한다.
- *
- * Connection은 Service에서 전달한다. 이 클래스는 Connection을 닫거나
- * commit/rollback하지 않는다. PreparedStatement와 ResultSet만 닫는다.
- * 팀 생성/팀장 등록, 가입 승인/팀원 등록은 각각 동일 트랜잭션으로 실행한다.
- * 권한, 정원, 신청 상태 검증 및 동시성 제어는 Service에서 수행한다.
- * 실제 Oracle 환경에서는 실행하지 않았으므로 적용 전 SQL 검증이 필요하다.
- *
- * 모든 조회는 domain.TeamMember를 반환한다. JOIN으로 얻은 회원 이름은
- * TeamMember.user(User.name)에, 팀 제목은 TeamMember.team(Team.title)에 채운다.
- */
 @Repository
 public class TeamMemberDAO {
     private static final String INSERT_SQL =
@@ -42,13 +24,13 @@ public class TeamMemberDAO {
                     "(team_member_id, team_id, member_id, role, joined_at) " +
                     "VALUES (seq_team_member.NEXTVAL, ?, ?, ?, SYSTIMESTAMP)";
 
-    /** 팀 생성 직후 생성자를 팀장으로 등록한다. 반환값은 삽입 행 수이다. */
+    // 팀 생성 직후 생성자를 팀장으로 등록
     public int insertLeader(Connection conn, Integer teamId, Integer memberId)
             throws SQLException {
         return insert(conn, teamId, memberId, TeamMemberRole.LEADER);
     }
 
-    /** 가입 승인 처리 중 신청자를 일반 팀원으로 등록한다. */
+    // 가입 승인 처리 중 신청자를 일반 팀원으로 등록
     public int insertMember(Connection conn, Integer teamId, Integer memberId)
             throws SQLException {
         return insert(conn, teamId, memberId, TeamMemberRole.MEMBER);
@@ -64,7 +46,7 @@ public class TeamMemberDAO {
         }
     }
 
-    /** 특정 팀에서 회원의 소속 정보를 조회한다. 없으면 Optional.empty(). */
+    // 특정 팀에서 회원의 소속 정보를 조회
     public Optional<TeamMember> findByTeamIdAndMemberId(
             Connection conn, Integer teamId, Integer memberId) throws SQLException {
         String sql = "SELECT team_id, member_id, role, joined_at " +
@@ -72,13 +54,13 @@ public class TeamMemberDAO {
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setLong(1, teamId);
             ps.setLong(2, memberId);
-            try (ResultSet rs = ps.executeQuery()) {
+            try (ResultSet rs = ps.executeQuery()) { // 없을 경우
                 return rs.next() ? Optional.of(mapTeamMember(rs)) : Optional.empty();
             }
         }
     }
 
-    /** 팀원 목록(회원 이름 포함)을 팀장 우선, 가입 일시순으로 조회한다. user.name 이 채워진다. */
+    // 팀원 목록(회원 이름 포함)을 팀장 우선, 가입 일시순으로 조회
     public List<TeamMember> findMembersByTeamId(Connection conn, Integer teamId)
             throws SQLException {
         String sql =
@@ -103,7 +85,7 @@ public class TeamMemberDAO {
         return members;
     }
 
-    /** 회원이 소속된 팀(팀 제목 포함)을 최근 가입순으로 조회한다. team.title 이 채워진다. */
+    // 회원이 소속된 팀(팀 제목 포함)을 최근 가입순으로 조회
     public List<TeamMember> findTeamsByMemberId(Connection conn, Integer memberId)
             throws SQLException {
         String sql =
@@ -127,7 +109,7 @@ public class TeamMemberDAO {
         return teams;
     }
 
-    /** 가입 여부 사전 확인용. 중복 등록 최종 방지는 DB UNIQUE 제약이 담당한다. */
+    // 가입 여부 사전 확인용. 중복 등록 최종 방지는 DB UNIQUE 제약이 담당
     public boolean existsByTeamIdAndMemberId(Connection conn, Integer teamId, Integer memberId)
             throws SQLException {
         String sql = "SELECT COUNT(*) FROM team_member " +
@@ -135,7 +117,7 @@ public class TeamMemberDAO {
         return countMembership(conn, sql, teamId, memberId) > 0;
     }
 
-    /** 해당 회원이 지정한 팀의 팀장인지 확인한다. */
+    // 해당 회원이 지정한 팀의 팀장인지 확인
     public boolean isLeader(Integer teamId, Integer memberId) {
         JDBCUtil jdbcUtil = new JDBCUtil();   // 메서드마다 새로 만든다
         String sql = "SELECT COUNT(*) FROM team_member " +
@@ -157,7 +139,7 @@ public class TeamMemberDAO {
         }
     }
 
-    /** 팀장을 포함한 현재 팀 인원수를 반환한다. */
+    // 팀장을 포함한 현재 팀 인원수를 반환한다.
     public int countByTeamId(Connection conn, Integer teamId) throws SQLException {
         String sql = "SELECT COUNT(*) FROM team_member WHERE team_id = ?";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {

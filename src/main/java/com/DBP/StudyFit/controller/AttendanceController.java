@@ -27,24 +27,10 @@ import com.DBP.StudyFit.manager.AttendanceManager;
 import com.DBP.StudyFit.manager.TeamManager;
 import com.DBP.StudyFit.manager.TeamScheduleManager;
 
-/**
- * UC-D-09 모임별 출석 기록 화면 조회·저장 (FR-D-05).
- *
- *  GET  /attendance/edit?scheduleId=   출석 기록 화면 (기존 값 표시, 기록 없는 팀원은 미기록)
- *  POST /attendance/save               출석 저장 → 성공 시 /attendance/edit?scheduleId= 로 redirect
- *
- * 출석 기록은 팀장만 할 수 있다.
- * 처리 순서: 일정 조회(teamId 확보) → 팀장 확인(TeamManager.validateLeader) → 실행.
- * 요청에는 팀 ID가 없으므로 팀은 항상 DB 의 일정에서 가져온다 (요청 조작 방지).
- *
- * [Spring 사용 부분] @Controller, @RequestMapping, @GetMapping, @PostMapping, @ModelAttribute,
- *                    @RequestParam, @SessionAttribute, @ExceptionHandler (기본 MVC 기능만 사용)
- */
 @Controller
 @RequestMapping("/attendance")
 public class AttendanceController {
 
-    /** 로그인 처리(UC-A-03)가 세션에 User 를 저장하는 키 */
     private static final String SESSION_USER = "loginUser";
     private static final String LOGIN_REDIRECT = "redirect:/user/login";
 
@@ -60,8 +46,6 @@ public class AttendanceController {
         this.teamScheduleManager = teamScheduleManager;
         this.attendanceManager = attendanceManager;
     }
-
-    // ---------------------------------------------------------------- 출석 기록 화면 조회
 
     @GetMapping("/edit")
     public String edit(@RequestParam Integer scheduleId,
@@ -83,8 +67,6 @@ public class AttendanceController {
         model.addAttribute("form", form);
         return "attendance/edit";
     }
-
-    // ---------------------------------------------------------------- 출석 저장
 
     @PostMapping("/save")
     public String save(@RequestParam Integer scheduleId,
@@ -126,7 +108,7 @@ public class AttendanceController {
         return "redirect:/attendance/edit";
     }
 
-    // ---------------------------------------------------------------- 예외 처리
+    // 예외 처리
 
     @ExceptionHandler({NotTeamMemberException.class, SecurityException.class})
     @ResponseStatus(HttpStatus.FORBIDDEN)
@@ -136,7 +118,7 @@ public class AttendanceController {
         return "error/message";
     }
 
-    /** 존재하지 않는 일정 */
+    // 존재하지 않는 일정
     @ExceptionHandler(IllegalArgumentException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public String handleNotFound(IllegalArgumentException e, Model model) {
@@ -145,7 +127,7 @@ public class AttendanceController {
         return "error/message";
     }
 
-    /** 조회 중 DB 오류 (저장 오류는 save() 안에서 처리). SQL 상세는 노출하지 않는다. */
+    // 조회 중 DB 오류 (저장 오류는 save() 안에서 처리). SQL 상세는 노출하지 않는다.
     @ExceptionHandler(IllegalStateException.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public String handleDbFailure(IllegalStateException e, Model model) {

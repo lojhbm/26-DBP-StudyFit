@@ -31,7 +31,7 @@ public class TeamScheduleController {
         this.teamScheduleManager = teamScheduleManager;
     }
 
-   // GET  /schedule/list?teamId=   팀 일정 목록 (팀원)
+   // 팀 일정 목록 (팀원)
     @GetMapping("/list")
     public String list(@RequestParam int teamId, HttpSession session, Model model) {
         User user = (User) session.getAttribute(SESSION_USER);
@@ -51,7 +51,7 @@ public class TeamScheduleController {
         return "schedule/list";
     }
 
-    // GET  /schedule/create?teamId= 일정 등록 화면 (팀장)
+    // 일정 등록 화면 (팀장)
     @GetMapping("/create")
     public String createForm(@RequestParam int teamId, HttpSession session,
                              Model model, RedirectAttributes redirectAttributes) {
@@ -70,7 +70,7 @@ public class TeamScheduleController {
         return "schedule/form";
     }
 
-    // POST /schedule/create         일정 등록 후 목록으로 redirect (팀장)
+    // 일정 등록 후 목록으로 redirect (팀장)
     @PostMapping("/create")
     public String create(@RequestParam int teamId,
                          @RequestParam(required = false) String title,
@@ -108,9 +108,7 @@ public class TeamScheduleController {
         return "redirect:/schedule/list?teamId=" + teamId;
     }
 
-    // ---------------------------------------------------------------- 일정 수정·삭제 (FR-D-03, FR-D-08)
-
-    // GET  /schedule/edit?scheduleId=  일정 수정 화면 (팀장, 예정인 일정만)
+    // 일정 수정 화면 (팀장, 예정인 일정만)
     @GetMapping("/edit")
     public String editForm(@RequestParam Integer scheduleId, HttpSession session, Model model,
                            RedirectAttributes redirectAttributes, HttpServletResponse response) {
@@ -144,7 +142,7 @@ public class TeamScheduleController {
         return "schedule/form";
     }
 
-    // POST /schedule/update         일정 수정 후 목록으로 redirect (팀장, 예정인 일정만)
+    // 일정 수정 후 목록으로 redirect (팀장, 예정인 일정만)
     @PostMapping("/update")
     public String update(@RequestParam Integer scheduleId,
                          @RequestParam(required = false) String title,
@@ -202,7 +200,7 @@ public class TeamScheduleController {
         return "redirect:/schedule/list?teamId=" + teamId;
     }
 
-    // POST /schedule/delete         일정 삭제 후 목록으로 redirect (팀장, 예정인 일정만)
+    // 일정 삭제 후 목록으로 redirect (팀장, 예정인 일정만)
     @PostMapping("/delete")
     public String delete(@RequestParam Integer scheduleId, HttpSession session, Model model,
                          RedirectAttributes redirectAttributes, HttpServletResponse response) {

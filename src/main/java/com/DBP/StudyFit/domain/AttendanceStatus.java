@@ -1,6 +1,5 @@
 package com.DBP.StudyFit.domain;
 
-// 출석 상태 (FR-D-05).
 // DB에는 한 글자 코드(P/L/A)로 저장한다. '미기록'은 상태가 아니라 출석 기록 자체가 없는 경우다.
 public enum AttendanceStatus {
     PRESENT("P", "출석"),
