@@ -7,7 +7,7 @@ public class ApplicationListDTO {
     private int teamId;
     private int userId;
     private String memberName;     // 신청자 이름
-    private String studyTypeName;  // 학습 유형 이름 (검사 안 했으면 null)
+    private String studyTypeName;
     private LocalDateTime createdAt;
 
     public int getApplicationId() {

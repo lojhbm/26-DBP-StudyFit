@@ -3,18 +3,17 @@ package com.DBP.StudyFit.dto;
 import com.DBP.StudyFit.domain.JoinApplicationStatus;
 import java.time.LocalDateTime;
 
-// 가입 신청 목록/상세 공통 DTO (설계서: ApplicationDetailDto)
 public class ApplicationDetailDTO {
     private int applicationId;
     private JoinApplicationStatus status;
     private LocalDateTime createdAt;
     private LocalDateTime processedAt;
 
-    // 팀 정보 (신청자 화면용)
+    // 팀 정보
     private int teamId;
     private String teamTitle;
 
-    // 신청자 정보 (팀장 화면용)
+    // 신청자 정보
     private int userId;
     private String memberName;
     private String studyTypeName;
