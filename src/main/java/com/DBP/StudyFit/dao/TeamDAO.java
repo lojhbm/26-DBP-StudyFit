@@ -27,12 +27,10 @@ public class TeamDAO {
 
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm");
 
-    // LocalTime -> "HH:mm" 문자열 (null이면 null)
     private String toTimeString(LocalTime time) {
         return time != null ? time.format(TIME_FMT) : null;
     }
 
-    // "HH:mm" 문자열 -> LocalTime (null이면 null)
     private LocalTime toLocalTime(String time) {
         return time != null ? LocalTime.parse(time, TIME_FMT) : null;
     }
@@ -61,12 +59,9 @@ public class TeamDAO {
     }
 
     // 팀 생성
-    // Connection은 TeamManager가 관리함 (commit / rollback / close 는 Manager에서)
-    // 생성된 team_id를 반환하고 team 객체에도 채움
     public int createTeam(Connection conn, Team team) throws SQLException {
         int newTeamId;
 
-        // 오라클 시퀀스에서 다음 팀 ID 조회
         String seqQuery = "SELECT seq_team.NEXTVAL FROM dual";
         try (PreparedStatement ps = conn.prepareStatement(seqQuery);
              ResultSet rs = ps.executeQuery()) {
@@ -274,8 +269,7 @@ public class TeamDAO {
         return 0;
     }
 
-    // 최신 생성순으로 팀 목록 및 검색
-    // 내가 가입한 팀 목록 (홈 화면용, 최근 가입순)
+    // 내가 가입한 팀 목록
     public List<Team> findTeamsByMemberId(Connection conn, int memberId) throws SQLException {
         String sql = "SELECT t.team_id, t.title, t.study_category, t.recruit_count, t.region_code, "
                 + "t.preferred_days, t.preferred_start_time, t.preferred_end_time, t.created_at, "

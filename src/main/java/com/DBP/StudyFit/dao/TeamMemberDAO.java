@@ -60,7 +60,7 @@ public class TeamMemberDAO {
         }
     }
 
-    // 팀원 목록(회원 이름 포함)을 팀장 우선, 가입 일시순으로 조회
+    // 팀원 목록을 팀장 우선, 가입 일시순으로 조회
     public List<TeamMember> findMembersByTeamId(Connection conn, Integer teamId)
             throws SQLException {
         String sql =
@@ -85,7 +85,7 @@ public class TeamMemberDAO {
         return members;
     }
 
-    // 회원이 소속된 팀(팀 제목 포함)을 최근 가입순으로 조회
+    // 회원이 소속된 팀을 최근 가입순으로 조회
     public List<TeamMember> findTeamsByMemberId(Connection conn, Integer memberId)
             throws SQLException {
         String sql =
@@ -109,7 +109,7 @@ public class TeamMemberDAO {
         return teams;
     }
 
-    // 가입 여부 사전 확인용. 중복 등록 최종 방지는 DB UNIQUE 제약이 담당
+    // 가입 여부 사전 확인용
     public boolean existsByTeamIdAndMemberId(Connection conn, Integer teamId, Integer memberId)
             throws SQLException {
         String sql = "SELECT COUNT(*) FROM team_member " +
@@ -119,13 +119,13 @@ public class TeamMemberDAO {
 
     // 해당 회원이 지정한 팀의 팀장인지 확인
     public boolean isLeader(Integer teamId, Integer memberId) {
-        JDBCUtil jdbcUtil = new JDBCUtil();   // 메서드마다 새로 만든다
+        JDBCUtil jdbcUtil = new JDBCUtil();
         String sql = "SELECT COUNT(*) FROM team_member " +
                 "WHERE team_id = ? AND member_id = ? AND role = 'LEADER'";
         jdbcUtil.setSqlAndParameters(sql, new Object[] {teamId, memberId});
         try {
             ResultSet rs = jdbcUtil.executeQuery();
-            if (rs == null) {   // JDBCUtil.executeQuery는 실패하면 null을 반환한다
+            if (rs == null) {
                 throw new IllegalStateException("팀장 여부 조회 중 DB 오류가 발생했습니다.");
             }
             return rs.next() && rs.getInt(1) > 0;
@@ -139,7 +139,7 @@ public class TeamMemberDAO {
         }
     }
 
-    // 팀장을 포함한 현재 팀 인원수를 반환한다.
+    // 현재 팀 인원수를 반환
     public int countByTeamId(Connection conn, Integer teamId) throws SQLException {
         String sql = "SELECT COUNT(*) FROM team_member WHERE team_id = ?";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -167,7 +167,6 @@ public class TeamMemberDAO {
         }
     }
 
-    // domain.TeamMember 필드 타입(Integer teamId, Integer memberId, TeamMemberRole role)에 맞춰 매핑한다.
     private TeamMember mapTeamMember(ResultSet rs) throws SQLException {
         return new TeamMember(
                 rs.getInt("team_id"),
@@ -181,15 +180,14 @@ public class TeamMemberDAO {
         return value == null ? null : value.toLocalDateTime();
     }
 
-    // 구성원이면 소속 정보를, 아니면(또는 DB 오류면) Optional.empty() 를 반환한다.
     public Optional<TeamMember> findByTeamIdAndMemberId(Integer teamId, Integer memberId) {
-        JDBCUtil jdbcUtil = new JDBCUtil();   // 메서드마다 새로 만든다 (싱글톤 DAO 필드에 두지 않는다)
+        JDBCUtil jdbcUtil = new JDBCUtil();
         String sql = "SELECT team_id, member_id, role, joined_at " +
                 "FROM team_member WHERE team_id = ? AND member_id = ?";
         jdbcUtil.setSqlAndParameters(sql, new Object[] {teamId, memberId});
         try {
             ResultSet rs = jdbcUtil.executeQuery();
-            if (rs == null) {   // JDBCUtil.executeQuery는 실패하면 null을 반환한다
+            if (rs == null) {
                 throw new IllegalStateException("팀원 조회 중 DB 오류가 발생했습니다.");
             }
             return rs.next() ? Optional.of(mapTeamMember(rs)) : Optional.empty();
@@ -203,15 +201,14 @@ public class TeamMemberDAO {
         }
     }
 
-     // 팀 구성원의 회원 ID 목록을 가입 순으로 조회한다. (공통 가능 시간의 미등록 팀원 판별용)
-     // 구성원이 없으면 빈 리스트, DB 오류가 나면 null 을 반환한다.
+     // 팀 구성원의 회원 ID 목록을 가입 순으로 조회
     public List<Long> findMemberIdsByTeamId(Integer teamId) {
-        JDBCUtil jdbcUtil = new JDBCUtil();   // 메서드마다 새로 만든다
+        JDBCUtil jdbcUtil = new JDBCUtil();
         String sql = "SELECT member_id FROM team_member WHERE team_id = ? ORDER BY joined_at, member_id";
         jdbcUtil.setSqlAndParameters(sql, new Object[] {teamId});
         try {
             ResultSet rs = jdbcUtil.executeQuery();
-            if (rs == null) {   // JDBCUtil.executeQuery는 실패하면 null을 반환한다
+            if (rs == null) {
                 return null;
             }
             List<Long> memberIds = new ArrayList<>();

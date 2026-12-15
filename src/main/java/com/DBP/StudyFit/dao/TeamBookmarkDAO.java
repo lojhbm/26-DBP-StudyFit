@@ -18,7 +18,7 @@ import java.util.List;
 
 @Repository
 public class TeamBookmarkDAO {
-    // ResultSet 한 행 -> TeamBookmark (+ Team)
+
     private TeamBookmark map(ResultSet rs) throws SQLException {
         TeamBookmark bookmark = new TeamBookmark();
         bookmark.setTeamId(rs.getInt("team_id"));
@@ -106,7 +106,7 @@ public class TeamBookmarkDAO {
         return false;
     }
 
-    // 내가 찜한 팀 목록 (최근 찜한 순)
+    // 내가 찜한 팀 목록
     public List<TeamBookmark> findBookmarksByMemberId(int memberId) {
         JDBCUtil jdbcUtil = new JDBCUtil();
 

@@ -220,7 +220,7 @@ public class JoinApplicationDAO {
         return false;
     }
 
-    // 신청 상태 변경: A(승인), R(거절)
+    // 신청 상태 변경
     public int updateStatus(int applicationId, String status) {
         JDBCUtil jdbcUtil = new JDBCUtil();
 
@@ -263,7 +263,7 @@ public class JoinApplicationDAO {
         }
     }
 
-    // 회원 탈퇴 시 그 회원의 처리 전(P) 신청을 모두 거절(R)로 변경 (트랜잭션용, 바뀐 행 수 반환)
+    // 회원 탈퇴 시 그 회원의 처리 전(P) 신청을 모두 거절(R)로 변경
     public int rejectPendingByMember(Connection conn, int memberId) throws SQLException {
         String update = "UPDATE join_application "
                 + "SET status = 'R', processed_at = SYSDATE "
@@ -336,7 +336,6 @@ public class JoinApplicationDAO {
     }
 
     // 팀의 대기 중 신청 목록 조회
-    // 신청 번호, 팀 번호, 신청자 회원 번호, 신청자 이름, 학습 유형, 신청 일시를 담아서 반환
     public List<ApplicationListDTO> findPendingApplicationsWithApplicant(int teamId) {
         JDBCUtil jdbcUtil = new JDBCUtil();
 
@@ -377,8 +376,7 @@ public class JoinApplicationDAO {
         return null;
     }
 
-    // 특정 회원이 보낸 가입 신청 목록 조회 -> DTO 반환
-    // 승인, 거절, 대기 전부 자신이 신청한 것만 확인 가능
+    // 특정 회원이 보낸 가입 신청 목록 조회
     public List<ApplicationDetailDTO> findMyApplicationsWithTeam(int applicantId) {
         JDBCUtil jdbcUtil = new JDBCUtil();
 
@@ -417,6 +415,6 @@ public class JoinApplicationDAO {
         } finally {
             jdbcUtil.close();
         }
-        return null;   // DB 오류 시 null
+        return null;
     }
 }
