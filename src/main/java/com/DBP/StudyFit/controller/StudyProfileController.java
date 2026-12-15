@@ -19,7 +19,7 @@ import com.DBP.StudyFit.manager.StudyProfileManager;
 @RequestMapping("/profile/survey")
 public class StudyProfileController {
 
-    private static final String SESSION_USER = "loginUser";
+    private static final String SESSION_USER = UserController.SESSION_USER;
     private static final String LOGIN_REDIRECT = "redirect:/user/login";
 
     private static final String SURVEY_VIEW = "profile/survey";
@@ -27,11 +27,11 @@ public class StudyProfileController {
 
     private final StudyProfileManager profileManager;
 
-    public StudyProfileController(StudyProfileManager profileManager) {  // Spring이 Manager를 넣어 줌
+    public StudyProfileController(StudyProfileManager profileManager) {
         this.profileManager = profileManager;
     }
 
-    /* =========================== 학습 성향 설문 =========================== */
+    // 학습 성향 설문
 
     @GetMapping
     public String surveyForm(@SessionAttribute(name = SESSION_USER, required = false) User user,
@@ -64,15 +64,14 @@ public class StudyProfileController {
                 planningStyle, studyIntensity, communicationStyle, studyMethod);
         try {
             profileManager.createProfile(profile);
-        } catch (IllegalStateException e) {		// 이미 설문함 → 재검사로
+        } catch (IllegalStateException e) {  // 이미 설문함 → 재검사로
             redirectAttributes.addFlashAttribute("message", e.getMessage());
             return "redirect:/profile/survey/retake";
-        } catch (IllegalArgumentException e) {		// 미응답 항목 → 입력값 유지한 채 폼으로
+        } catch (IllegalArgumentException e) {  // 미응답 항목 → 입력값 유지한 채 폼으로
             return backToForm(model, "create", profile, e.getMessage());
         } catch (SQLException e) {
             return backToForm(model, "create", profile, e.getMessage());
         }
-        // 새로고침으로 중복 제출되지 않도록 redirect 후 결과 화면에서 다시 조회
         return "redirect:/profile/survey/result";
     }
 
@@ -83,7 +82,7 @@ public class StudyProfileController {
             return LOGIN_REDIRECT;
         }
         StudyProfile profile = profileManager.findProfile(user.getUserId());
-        if (profile == null) {			// 설문 전이면 설문 화면으로
+        if (profile == null) {  // 설문 전이면 설문 화면으로
             return "redirect:/profile/survey";
         }
         model.addAttribute("studyProfile", profile);
@@ -91,7 +90,7 @@ public class StudyProfileController {
         return RESULT_VIEW;
     }
 
-    /* =========================== 설문 재검사 =========================== */
+    // 설문 재검사
 
     @GetMapping("/retake")
     public String retakeForm(@SessionAttribute(name = SESSION_USER, required = false) User user,
@@ -100,7 +99,7 @@ public class StudyProfileController {
             return LOGIN_REDIRECT;
         }
         StudyProfile profile = profileManager.findProfile(user.getUserId());
-        if (profile == null) {			// 처음 설문을 안 했으면 첫 설문으로
+        if (profile == null) {
             return "redirect:/profile/survey";
         }
         model.addAttribute("mode", "retake");
@@ -124,7 +123,7 @@ public class StudyProfileController {
         try {
             profileManager.retakeSurvey(user.getUserId(), studyTime, activityMode, planningStyle,
                     studyIntensity, communicationStyle, studyMethod);
-        } catch (IllegalStateException e) {		// 처음 설문을 안 함 → 첫 설문으로
+        } catch (IllegalStateException e) {
             redirectAttributes.addFlashAttribute("message", e.getMessage());
             return "redirect:/profile/survey";
         } catch (IllegalArgumentException | SQLException e) {
@@ -137,7 +136,7 @@ public class StudyProfileController {
         return "redirect:/mypage";
     }
 
-    /* =========================== 내부 메서드 =========================== */
+    // 내부 메서드
 
     // 오류 메시지와 입력값을 담아 설문 폼으로 되돌림
     private String backToForm(Model model, String mode, StudyProfile input, String message) {

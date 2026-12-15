@@ -3,20 +3,8 @@ package com.DBP.StudyFit.domain;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * 최종 학습 유형
- *
- * 세 가지 축의 점수(0/1)를 조합해 typeCode(예: "111")를 만들고,
- * 코드에 해당하는 유형 이름/설명을 아래 TYPES 표에서 찾아 채움.
- *   - timeScore     : 아침형 1 / 밤형 0       (studyTime)
- *   - planningScore : 유연형 1 / 계획형 0     (planningStyle)
- *   - methodScore   : 독립형 1 / 함께형 0     (studyMethod)
- *   → "111" = 아침형·유연형·독립형 = 느긋한 토끼
- *
- * 유형 8개는 고정이라 DB 테이블/DAO 없이 코드에 정의함.
- * DB(study_profile.type_code)에는 typeCode 문자열만 저장하고,
- * 읽을 때는 fromCode()로 다시 객체를 만든다.
- */
+// 학습 유형: 시간대(아침 1/밤 0), 계획 성향(유연 1/계획 0), 학습 방식(독립 1/함께 0)을 이어 붙인 코드로 8가지 유형을 구분
+// 유형이 고정이라 DB 테이블 없이 코드에 정의하고, study_profile에는 type_code만 저장
 public class StudyType {
     public static final String MORNING = "M", NIGHT = "N";      // study_time
     public static final String PLANNED = "P", FLEXIBLE = "F";   // planning_style

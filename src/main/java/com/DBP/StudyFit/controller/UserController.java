@@ -20,21 +20,7 @@ import com.DBP.StudyFit.manager.UserManager;
 
 import jakarta.servlet.http.HttpSession;
 
-/**
- * 회원 관련 요청 처리
- *
- *  GET  /user/join       회원가입 폼            → user/joinForm.jsp
- *  POST /user/join       회원가입 → 자동 로그인  → /profile/survey 로 redirect
- *  GET  /user/login      로그인 폼              → user/loginForm.jsp
- *  POST /user/login      로그인                 → 설문 전이면 /profile/survey, 아니면 / 로 redirect
- *  GET  /user/logout     로그아웃               → /user/login 으로 redirect
- *  POST /user/update     내 정보 수정(이름, 전공) → /mypage 로 redirect
- *  POST /user/password   비밀번호 변경           → /mypage 로 redirect
- *  GET  /user/withdraw   회원 탈퇴 화면          → user/withdrawForm.jsp
- *  POST /user/withdraw   회원 탈퇴              → /user/login 으로 redirect
- *
- * 로그인하면 세션 "loginUser"에 User 객체(비밀번호 제외)를 저장한다.
- */
+// 회원가입, 로그인, 내 정보 수정, 비밀번호 변경, 회원 탈퇴 요청 처리
 @Controller
 @RequestMapping("/user")
 public class UserController {
@@ -55,7 +41,7 @@ public class UserController {
         this.profileManager = profileManager;
     }
 
-    /* =========================== 회원가입 =========================== */
+    // 회원가입
 
     @GetMapping("/join")
     public String joinForm() {
@@ -96,7 +82,7 @@ public class UserController {
         return "redirect:/profile/survey";
     }
 
-    /* =========================== 로그인 / 로그아웃 =========================== */
+    // 로그인 / 로그아웃
 
     @GetMapping("/login")
     public String loginForm() {
@@ -133,7 +119,7 @@ public class UserController {
         return LOGIN_REDIRECT;
     }
 
-    /* =========================== 내 정보 수정 =========================== */
+    // 내 정보 수정
 
     @PostMapping("/update")
     public String update(@SessionAttribute(name = SESSION_USER, required = false) User loginUser,
@@ -169,7 +155,7 @@ public class UserController {
         return MYPAGE_REDIRECT;
     }
 
-    /* =========================== 비밀번호 변경 =========================== */
+    // 비밀번호 변경
 
     @PostMapping("/password")
     public String changePassword(@SessionAttribute(name = SESSION_USER, required = false) User loginUser,
@@ -203,7 +189,7 @@ public class UserController {
         return MYPAGE_REDIRECT;
     }
 
-    /* =========================== 회원 탈퇴 =========================== */
+    // 회원 탈퇴
 
     @GetMapping("/withdraw")
     public String withdrawForm(@SessionAttribute(name = SESSION_USER, required = false) User loginUser) {
@@ -247,7 +233,7 @@ public class UserController {
         return LOGIN_REDIRECT;
     }
 
-    /* =========================== 내부 메서드 =========================== */
+    // 내부 메서드
 
     // 비밀번호를 지운 뒤 세션에 저장
     private void saveLoginUser(HttpSession session, User user) {

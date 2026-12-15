@@ -8,13 +8,11 @@ import java.sql.*;
 @Repository
 public class UserDAO {
 
+    // 회원 저장 (회원가입)
+    // 시퀀스 seq_member로 새 회원번호를 얻은 후 MEMBER 테이블에 INSERT함.
+    // 생성된 회원번호를 반환함 (실패 시 -1을 반환)
     public int create(User user) {
         JDBCUtil jdbcUtil = new JDBCUtil();
-        /**
-         *  회원 저장 (회원가입)
-         *  시퀀스 seq_member로 새 회원번호를 얻은 후 MEMBER 테이블에 INSERT함.
-         *  생성된 회원번호를 반환함 (실패 시 -1을 반환)
-         */
         int newId = -1;
 
         try {
@@ -36,7 +34,7 @@ public class UserDAO {
             return newId;
 
         } catch (Exception ex) {
-            jdbcUtil.rollback();	// 트랜잭션 rollback 실행
+            jdbcUtil.rollback();
             ex.printStackTrace();
         } finally {
             jdbcUtil.close();
@@ -44,12 +42,10 @@ public class UserDAO {
         return -1;
     }
 
+    // 마이페이지 조회
+    // 검색 결과를 User 객체에 저장해서 반환함 (검색 결과가 없을 경우 null을 반환)
     public User findUserById(int userId) {
         JDBCUtil jdbcUtil = new JDBCUtil();
-        /**
-         *  마이페이지 조회
-         * 검색 결과를 User 객체에 저장해서 반환함 (검색 결과가 없을 경우 null을 반환)
-         */
         StringBuffer query = new StringBuffer();
         query.append("SELECT member_id, email, password_hash, member_name, gender, major, student_id, status, created_at, temperature ");
         query.append("FROM member ");
@@ -85,12 +81,10 @@ public class UserDAO {
         return null;
     }
 
+    // 로그인, 이메일을 회원 아이디로 사용
+    // 검색 결과를 User 객체에 저장해서 반환함 (검색 결과가 없을 경우 null을 반환)
     public User findUserByEmail(String email) {
         JDBCUtil jdbcUtil = new JDBCUtil();
-        /**
-         *  로그인, 이메일을 회원 아이디로 사용
-         * 검색 결과를 User 객체에 저장해서 반환함 (검색 결과가 없을 경우 null을 반환)
-         */
         StringBuffer query = new StringBuffer();
         query.append("SELECT member_id, email, password_hash, member_name, gender, major, student_id, status, created_at, temperature ");
         query.append("FROM member ");
@@ -125,12 +119,10 @@ public class UserDAO {
         return null;
     }
 
+    // 이메일(아이디) 중복 여부 검사 (회원가입)
+    // 이미 존재하면 true, 없으면 false를 반환함
     public boolean existingEmail(String email) {
         JDBCUtil jdbcUtil = new JDBCUtil();
-        /**
-         *  이메일(아이디) 중복 여부 검사 (회원가입)
-         * 이미 존재하면 true, 없으면 false를 반환함
-         */
         String query = "SELECT COUNT(*) FROM member WHERE email = ?";
         jdbcUtil.setSqlAndParameters(query, new Object[] {email});
 
@@ -146,12 +138,10 @@ public class UserDAO {
         return false;
     }
 
+    // 학번 중복 여부 검사 (회원가입)
+    // 이미 존재하면 true, 없으면 false를 반환함
     public boolean existingStudentId(String studentId) {
         JDBCUtil jdbcUtil = new JDBCUtil();
-        /**
-         *  학번 중복 여부 검사 (회원가입)
-         * 이미 존재하면 true, 없으면 false를 반환함
-         */
         String query = "SELECT COUNT(*) FROM member WHERE student_id = ?";
         jdbcUtil.setSqlAndParameters(query, new Object[] {studentId});
 
@@ -167,12 +157,10 @@ public class UserDAO {
         return false;
     }
 
+    // 회원 기본 정보(이름, 성별, 전공) 수정 (프로필 수정)
+    // 수정된 행 수를 반환함 (실패 시 0을 반환)
     public int update(User user) {
         JDBCUtil jdbcUtil = new JDBCUtil();
-        /**
-         *  회원 기본 정보(이름, 성별, 전공) 수정 (프로필 수정)
-         * 수정된 행 수를 반환함 (실패 시 0을 반환)
-         */
         StringBuffer update = new StringBuffer();
         update.append("UPDATE member SET member_name = ?, gender = ?, major = ? ");
         update.append("WHERE member_id = ?");
@@ -193,12 +181,10 @@ public class UserDAO {
         return 0;
     }
 
+    // 비밀번호 변경 (프로필 수정)
+    // 수정된 행 수를 반환함 (실패 시 0을 반환)
     public int changePassword(int userId, String newPassword) {
         JDBCUtil jdbcUtil = new JDBCUtil();
-        /**
-         *  비밀번호 변경 (프로필 수정)
-         * 수정된 행 수를 반환함 (실패 시 0을 반환)
-         */
         String update = "UPDATE member SET password_hash = ? WHERE member_id = ?";
         jdbcUtil.setSqlAndParameters(update, new Object[] {newPassword, userId});
 
@@ -215,60 +201,13 @@ public class UserDAO {
         return 0;
     }
 
-    public int withdraw(int userId) {
-        JDBCUtil jdbcUtil = new JDBCUtil();
-        /**
-         *  회원 탈퇴: 행을 삭제하지 않고 status를 'W'으로 변경 (비활성화)
-         * 수정된 행 수를 반환함 (실패 시 0을 반환)
-         */
-        String update = "UPDATE member SET status = 'W' WHERE member_id = ?";
-        jdbcUtil.setSqlAndParameters(update, new Object[] {userId});
-
-        try {
-            int result = jdbcUtil.executeUpdate();
-            jdbcUtil.commit();
-            return result;
-        } catch (Exception ex) {
-            jdbcUtil.rollback();
-            ex.printStackTrace();
-        } finally {
-            jdbcUtil.close();
-        }
-        return 0;
-    }
-
+    // 회원 탈퇴: 전달받은 Connection으로 status를 'W'로 변경
+    // 활성(A) 회원만 바꿈. 이미 탈퇴했거나 없는 회원이면 0을 반환함
     public int withdraw(Connection conn, int userId) throws SQLException {
-        /**
-         *  회원 탈퇴 (트랜잭션용): 전달받은 Connection으로 status를 'W'로 변경
-         * 활성(A) 회원만 바꾸므로, 이미 탈퇴했거나 없는 회원이면 0을 반환함
-         * commit/rollback은 호출한 Manager가 한다. 수정된 행 수를 반환함
-         */
         String update = "UPDATE member SET status = 'W' WHERE member_id = ? AND status = 'A'";
         try (PreparedStatement ps = conn.prepareStatement(update)) {
             ps.setInt(1, userId);
             return ps.executeUpdate();
         }
-    }
-
-    public int remove(int userId) {
-        JDBCUtil jdbcUtil = new JDBCUtil();
-        /**
-         *  회원 행 실제 삭제 (테스트 데이터 정리용)
-         * 삭제된 행 수를 반환함 (실패 시 0을 반환)
-         */
-        String delete = "DELETE FROM member WHERE member_id = ?";
-        jdbcUtil.setSqlAndParameters(delete, new Object[] {userId});
-
-        try {
-            int result = jdbcUtil.executeUpdate();
-            jdbcUtil.commit();
-            return result;
-        } catch (Exception ex) {
-            jdbcUtil.rollback();
-            ex.printStackTrace();
-        } finally {
-            jdbcUtil.close();
-        }
-        return 0;
     }
 }

@@ -49,7 +49,7 @@ public class StudyProfile {
         this.studyType = newType;
     }
 
-    /** 설문 미입력 항목이 있는지 검사  */
+    // 설문 미입력 항목이 있는지 검사
     public boolean isComplete() {
         return notBlank(studyTime) && notBlank(activityMode) && notBlank(planningStyle)
                 && notBlank(studyIntensity) && notBlank(communicationStyle) && notBlank(studyMethod);
