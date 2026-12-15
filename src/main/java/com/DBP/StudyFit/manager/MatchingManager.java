@@ -127,7 +127,7 @@ public class MatchingManager {
 
     private TeamProfileSnapshot createSnapshot(int teamId, int userId) {
         List<Integer> memberIds = otherMemberIds(teamManager.findMembers(teamId), userId);
-
+        
         List<StudyProfile> profiles = memberIds.stream()
                 .map(studyProfileManager::findProfile)
                 .filter(Objects::nonNull)

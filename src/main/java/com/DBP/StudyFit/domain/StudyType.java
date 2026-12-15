@@ -18,13 +18,11 @@ import java.util.Map;
  * 읽을 때는 fromCode()로 다시 객체를 만든다.
  */
 public class StudyType {
-    // 설문 선택지 코드 (DB 컬럼이 CHAR(1)이므로 한 글자)
-    // survey.jsp의 <option value="...">와 같아야 함
     public static final String MORNING = "M", NIGHT = "N";      // study_time
     public static final String PLANNED = "P", FLEXIBLE = "F";   // planning_style
     public static final String TOGETHER = "T", ALONE = "A";     // study_method
 
-    /** typeCode → {유형 이름, 설명} */
+    // typeCode → {유형 이름, 설명}
     private static final Map<String, String[]> TYPES = new HashMap<String, String[]>();
     static {
         //        코드    시간 계획 관계
@@ -47,7 +45,7 @@ public class StudyType {
 
     public StudyType() { }
 
-    /** 설문 응답으로 점수 계산 → 코드 생성 → 이름/설명 채움  */
+    // 설문 응답으로 점수 계산 → 코드 생성 → 이름/설명 채움
     public void calculateType(StudyProfile p) {
         if (p == null || !p.isComplete()) {
             throw new IllegalArgumentException("설문에 응답하지 않은 항목이 있습니다.");
@@ -60,12 +58,12 @@ public class StudyType {
         fillNameAndDescription();
     }
 
-    /** 점수 세 개를 이어 붙여 코드 생성. 예) 1,1,1 → "111" */
+    // 점수 세 개를 이어 붙여 코드 생성.
     public String generateTypeCode() {
         return "" + timeScore + planningScore + methodScore;
     }
 
-    /** DB에 저장된 코드("101" 등)로 객체 복원. 잘못된 코드면 null */
+    // DB에 저장된 코드로 객체 복원.
     public static StudyType fromCode(String code) {
         if (code == null || !TYPES.containsKey(code)) return null;
         StudyType t = new StudyType();

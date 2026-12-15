@@ -6,14 +6,13 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.*;
 
-// Spring이 객체를 하나만 만들어 관리하므로, 요청끼리 섞이지 않도록
-// JDBCUtil은 필드에 두지 않고 메서드마다 새로 만든다.
 @Repository
 public class StudyProfileDAO {
 
     public int create(StudyProfile profile) {
         JDBCUtil jdbcUtil = new JDBCUtil();
-        /* 첫 설문 결과 저장 (학습 성향 설문)
+        /**
+         * 첫 설문 결과 저장 (학습 성향 설문)
          * updated_at은 DEFAULT SYSDATE로 자동 입력됨
          * 저장된 행 수를 반환함 (실패 시 0을 반환)
          */
@@ -84,7 +83,8 @@ public class StudyProfileDAO {
 
     public int update(StudyProfile profile) {
         JDBCUtil jdbcUtil = new JDBCUtil();
-        /* 설문 재검사: 응답과 유형을 덮어쓰고 갱신 일시 기록
+        /**
+         * 설문 재검사: 응답과 유형을 덮어쓰고 갱신 일시 기록
          * 수정된 행 수를 반환함 (실패 시 0을 반환)
          */
         StringBuffer update = new StringBuffer();
@@ -113,7 +113,8 @@ public class StudyProfileDAO {
 
     public int remove(int userId) {
         JDBCUtil jdbcUtil = new JDBCUtil();
-        /* 설문 결과 실제 삭제 (테스트 데이터 정리용)
+         /**
+         * 설문 결과 실제 삭제
          * member 행을 지우기 전에 먼저 호출해야 FK 오류가 나지 않음
          * 삭제된 행 수를 반환함 (실패 시 0을 반환)
          */

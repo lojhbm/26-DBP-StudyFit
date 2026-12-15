@@ -12,12 +12,12 @@ import java.util.Date;
 public class StudyProfile {
     // 설문 항목은 DB에서 CHAR(1) → 한 글자 코드로 저장
     private int userId;                  // DB 컬럼: member_id
-    private String studyTime;            // 학습 시간대   M(아침) / N(밤)
-    private String activityMode;         // 대면 여부     예) O(대면) / X(비대면)
-    private String planningStyle;        // 계획 성향     P(계획형) / F(유연형)
-    private String studyIntensity;       // 학습 강도     예) L / M / H
-    private String communicationStyle;   // 소통 빈도     예) L / M / H
-    private String studyMethod;          // 학습 방식     T(함께) / A(독립)
+    private String studyTime;            // 학습 시간대  M(아침) / N(밤)
+    private String activityMode;         // 대면 여부   O(대면) / X(비대면)
+    private String planningStyle;        // 계획 성향   P(계획형) / F(유연형)
+    private String studyIntensity;       // 학습 강도   H(높음) / L(낮음)
+    private String communicationStyle;   // 소통 빈도   H(높음) / L(낮음)
+    private String studyMethod;          // 학습 방식   T(함께) / A(독립)
     private StudyType studyType;         // 최종 학습 유형 (DB에는 type_code로 저장)
     private Date updatedAt;              // 최초 검사 또는 재검사 일시
 
@@ -34,7 +34,7 @@ public class StudyProfile {
         this.studyMethod = studyMethod;
     }
 
-    /** 재검사 시 프로필 값 갱신 + 유형 재계산  */
+    // 재검사 시 프로필 값 갱신 + 유형 재계산
     public void updateProfile(String studyTime, String activityMode, String planningStyle,
                               String studyIntensity, String communicationStyle, String studyMethod) {
         this.studyTime = studyTime;
@@ -45,7 +45,7 @@ public class StudyProfile {
         this.studyMethod = studyMethod;
 
         StudyType newType = new StudyType();
-        newType.calculateType(this);   // 미입력 항목이 있으면 예외
+        newType.calculateType(this);
         this.studyType = newType;
     }
 

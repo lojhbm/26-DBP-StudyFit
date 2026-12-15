@@ -91,7 +91,7 @@ public class UserController {
             return backToJoinForm(model, user, e.getMessage());
         }
 
-        // 가입 후 바로 로그인 상태로 만들고 설문 화면으로
+        // 가입 후 로그인 상태로 만들고 설문 화면으로
         saveLoginUser(session, user);
         return "redirect:/profile/survey";
     }
@@ -115,7 +115,6 @@ public class UserController {
         try {
             user = userManager.login(trim(email), password);
         } catch (UserNotFoundException | PasswordMismatchException e) {
-            // 어느 쪽이 틀렸는지 알려주지 않음 (가입된 이메일 노출 방지)
             return backToLoginForm(model, email, "이메일 또는 비밀번호가 올바르지 않습니다.");
         }
 
@@ -125,7 +124,6 @@ public class UserController {
         if (!profileManager.hasProfile(user.getUserId())) {
             return "redirect:/profile/survey";
         }
-        // TODO: "/" 매핑(메인 화면)이 아직 없어 로그인 후 404 발생. 홈화면 주소 맞추기
         return "redirect:/";
     }
 
@@ -251,7 +249,7 @@ public class UserController {
 
     /* =========================== 내부 메서드 =========================== */
 
-    // 비밀번호를 지운 뒤 세션에 저장 (화면에 비밀번호가 나가지 않도록)
+    // 비밀번호를 지운 뒤 세션에 저장
     private void saveLoginUser(HttpSession session, User user) {
         user.setPassword(null);
         session.setAttribute(SESSION_USER, user);

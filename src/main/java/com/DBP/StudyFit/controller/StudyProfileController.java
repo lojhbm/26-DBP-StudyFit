@@ -19,7 +19,6 @@ import com.DBP.StudyFit.manager.StudyProfileManager;
 @RequestMapping("/profile/survey")
 public class StudyProfileController {
 
-    // 로그인 시 세션에 User 객체를 저장하는 이름 / 로그인 화면 주소 (팀과 맞출 것)
     private static final String SESSION_USER = "loginUser";
     private static final String LOGIN_REDIRECT = "redirect:/user/login";
 
@@ -40,7 +39,7 @@ public class StudyProfileController {
         if (user == null) {
             return LOGIN_REDIRECT;
         }
-        // 이미 설문을 했으면 재검사 화면으로 보냄
+        // 설문 했으면 재검사 화면으로
         if (profileManager.hasProfile(user.getUserId())) {
             return "redirect:/profile/survey/retake";
         }
@@ -105,7 +104,7 @@ public class StudyProfileController {
             return "redirect:/profile/survey";
         }
         model.addAttribute("mode", "retake");
-        model.addAttribute("studyProfile", profile);	// 기존 응답 (폼에 미리 체크할 때 사용, 선택)
+        model.addAttribute("studyProfile", profile);
         return SURVEY_VIEW;
     }
 
