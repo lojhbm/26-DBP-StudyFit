@@ -120,7 +120,7 @@ public class JoinApplicationController {
         return "redirect:/teams/" + teamId + "/applications/" + applicationId;
     }
 
-    // 신청 상세 조회 (팀장이 신청을 확인할 때)
+    // 신청 상세 조회
     @GetMapping("/teams/{teamId}/applications/{applicationId}")
     public String showApplicationDetail(
             @PathVariable("teamId") int teamId,
@@ -142,7 +142,7 @@ public class JoinApplicationController {
         return "team/applicationDetail";
     }
 
-    // 내 가입 신청 결과 조회 (신청자)
+    // 내 가입 신청 결과 조회
     @GetMapping("/my/applications")
     public String listMyApplications(@SessionAttribute(name = SESSION_USER, required = false) User user,
                                      Model model) {

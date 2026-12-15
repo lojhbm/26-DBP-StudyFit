@@ -56,7 +56,6 @@ public class TeamBookmarkController {
             }
         }
 
-        // 찜 버튼이 여러 개 있어서 버튼 누른 페이지로 리다이렉션 되게 함
         return "redirect:" + redirectPath;
     }
 

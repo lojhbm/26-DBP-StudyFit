@@ -76,7 +76,7 @@ public class TeamController {
         return CREATE_VIEW;
     }
 
-    // 팀 상세 (비팀원) / 팀 홈 (팀원) - 같은 주소, 같은 view(team/detail.jsp)에서 isMember로 나눔
+    // 팀 상세
     @GetMapping("/teams/{teamId}")
     public String showTeamDetail(@PathVariable int teamId,
                                  @SessionAttribute(name = SESSION_USER, required = false) User user,
@@ -86,7 +86,7 @@ public class TeamController {
             List<TeamMember> members = teamManager.findMembers(teamId);
 
             model.addAttribute("team", team);
-            model.addAttribute("members", members);                 // 팀장 먼저 정렬됨, m.user.name 에 이름
+            model.addAttribute("members", members);
             model.addAttribute("memberCount", members.size());
             model.addAttribute("full", members.size() >= team.getRecruitCount());
 
@@ -95,7 +95,6 @@ public class TeamController {
             model.addAttribute("isMember", isMember);
             model.addAttribute("bookmarkedTeamIds", bookmarkedTeamIds(user));
 
-            // 팀원이면 팀 홈(캘린더·체크리스트·가입 승인)에 쓸 정보를 더 넣는다
             if (isMember) {
                 boolean isLeader = teamManager.isLeader(members, userId);
                 model.addAttribute("isLeader", isLeader);
@@ -137,7 +136,6 @@ public class TeamController {
 
         model.addAttribute("bookmarkedTeamIds", bookmarkedTeamIds(user));
 
-        // 사용자가 입력한 값을 다시 넘겨서 폼에 그대로 남아 있게 함
         model.addAttribute("keyword", kw == null ? "" : kw);
         model.addAttribute("category", cat == null ? "" : cat.name());
         model.addAttribute("region", reg == null ? "" : reg.name());
@@ -147,7 +145,7 @@ public class TeamController {
         return LIST_VIEW;
     }
 
-    // 내가 찜한 팀의 teamId -> true 맵 (JSP에서 찜한 팀 표시용. 로그인 전이거나 조회 실패면 빈 맵)
+    // 내가 찜한 팀
     private Map<Integer, Boolean> bookmarkedTeamIds(User user) {
         Map<Integer, Boolean> ids = new HashMap<>();
         if (user == null) {
@@ -163,7 +161,6 @@ public class TeamController {
         return ids;
     }
 
-    // URL로 들어온 문자열을 ENUM으로 변환해 줌
     private static <E extends Enum<E>> E parseEnum(Class<E> type, String value) {
         if (value == null || value.isBlank()) return null;
         try {
